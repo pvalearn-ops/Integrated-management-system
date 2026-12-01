@@ -33,7 +33,7 @@ const RETRYABLE_ACTIONS = [
   'login',
   'getFileList', 'getFileBase64', 'markAsRead',
   'getDutyCalendarData', 'getDutyLog', 'setDutyProxy', 'saveDutyLog',
-  'getDashboardData', 'getDispatchData',
+  'getDashboardData', 'getDispatchData', 'getEquipStats',
   'getSurveyList', 'getSurveyStats', 'deleteSurvey'
 ];
 

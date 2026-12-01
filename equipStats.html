@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>人員檢查種類統計總表 - 綜合管理系統</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .back-btn {
+            padding: 8px 16px;
+            font-size: 15px;
+            margin-bottom: 15px;
+        }
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #005088;
+            padding-bottom: 10px;
+        }
+
+        .filter-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        button {
+            padding: 10px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid #005088;
+            border-radius: 5px;
+            background-color: white;
+            color: #005088;
+            transition: 0.2s;
+        }
+        button.active {
+            background-color: #005088;
+            color: white;
+        }
+        button:hover { background-color: #e6f0fa; }
+        button.active:hover { background-color: #003d66; }
+
+        .checkbox-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #eef5e9;
+            border-radius: 5px;
+        }
+        .checkbox-group label {
+            cursor: pointer;
+            font-weight: bold;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 400px;
+            margin-bottom: 30px;
+        }
+
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            text-align: center;
+            vertical-align: middle;
+            height: 45px;
+            padding: 8px;
+            font-size: 15px;
+        }
+        th {
+            background-color: #005088;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        tr:hover { background-color: #eef5e9; }
+
+        .col-group { width: 14%; }
+        .col-name  { width: 14%; }
+        .col-type  { width: 12%; }
+        .col-total { width: 12%; }
+
+        .loading-text {
+            text-align: center;
+            color: #005088;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 20px;
+        }
+        .empty-cell { color: #ccc; }
+        .negative-num {
+            color: #d0021b;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <button class="back-btn" onclick="window.location.href='menu.html'">⬅ 返回選單</button>
+    <h2>人員檢查種類統計總表</h2>
+
+    <div class="filter-group">
+        <button id="btn-all" class="active" onclick="applyFilter('all')">總計 (全體)</button>
+        <button id="btn-group1" onclick="applyFilter('group1')">重新竣工組</button>
+        <button id="btn-group2" onclick="applyFilter('group2')">熔接構造組</button>
+    </div>
+
+    <div class="checkbox-group">
+        <label><input type="checkbox" id="chk-C" checked onchange="updateChartOnly()"> (C)竣工</label>
+        <label><input type="checkbox" id="chk-R" checked onchange="updateChartOnly()"> (R)重新</label>
+        <label><input type="checkbox" id="chk-M" checked onchange="updateChartOnly()"> (M)變更</label>
+        <label><input type="checkbox" id="chk-W" checked onchange="updateChartOnly()"> (W)熔接</label>
+        <label><input type="checkbox" id="chk-U" checked onchange="updateChartOnly()"> (U)構造</label>
+    </div>
+
+    <div class="chart-container">
+        <canvas id="myChart"></canvas>
+    </div>
+
+    <div class="table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th class="col-group">組別</th>
+                <th class="col-name">人員姓名</th>
+                <th class="col-type">C (竣工)</th>
+                <th class="col-type">R (重新)</th>
+                <th class="col-type">M (變更)</th>
+                <th class="col-type">W (熔接)</th>
+                <th class="col-type">U (構造)</th>
+                <th class="col-total">總計</th>
+            </tr>
+        </thead>
+        <tbody id="table-body">
+            <tr>
+                <td colspan="8" class="loading-text">正在從 Google 試算表同步資料，請稍候...</td>
+            </tr>
+        </tbody>
+    </table>
+    </div>
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/equipStats.js"></script>
+</body>
+</html>

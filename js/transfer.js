@@ -133,7 +133,7 @@ async function writeToSheet() {
   }
 }
 
-// --- 邏輯區 (與原擴充功能一致) ---
+// --- 邏輯區 (移植自原擴充功能；派件規則自 1151231 起改為只看總權重) ---
 
 function processPersonnel(rows) {
   const validRows = rows.filter(r => r && r.length > 0 && r[0]);
@@ -205,6 +205,8 @@ function processCases(rows, inspectors) {
   return { unassignedCases, allTypes };
 }
 
+// 派件規則：不分讓渡態樣 (E/F/G/M)，一律派給目前總權重 (總件數 ÷ 負荷比) 最低的人；
+// 權重相同時派給負荷比較高者。每派一件就累加後再算下一件。
 function generateSuggestions(cases, inspectors) {
   return cases.map(caseItem => {
     const candidates = Object.values(inspectors);
@@ -214,15 +216,9 @@ function generateSuggestions(cases, inspectors) {
     }
 
     candidates.sort((a, b) => {
-      const typeCountA = a.simTypeCounts[caseItem.type] || 0;
-      const typeCountB = b.simTypeCounts[caseItem.type] || 0;
-      const typeWeightA = typeCountA / a.loadRatio;
-      const typeWeightB = typeCountB / b.loadRatio;
-      if (Math.abs(typeWeightA - typeWeightB) > 0.01) return typeWeightA - typeWeightB;
-
       const weightA = a.simCount / a.loadRatio;
       const weightB = b.simCount / b.loadRatio;
-      if (Math.abs(weightA - weightB) > 0.01) return weightA - weightB;
+      if (Math.abs(weightA - weightB) > 1e-9) return weightA - weightB;
 
       return b.loadRatio - a.loadRatio;
     });
